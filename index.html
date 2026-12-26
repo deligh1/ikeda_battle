@@ -54,45 +54,51 @@
       align-items: center;
       text-align: center;
       background: linear-gradient(135deg, #2b1055, #7597de);
+      overflow-y: auto;
     }
     #title-screen h1 {
-      font-size: 2rem;
-      margin-bottom: 10px;
+      font-size: 1.9rem;
+      margin-bottom: 8px;
       color: #ffeb3b;
       text-shadow: 2px 2px 4px #000;
     }
     .score-badge {
       background: rgba(0,0,0,0.5);
-      padding: 6px 16px;
+      padding: 5px 16px;
       border-radius: 20px;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
       font-size: 0.9rem;
       color: #00fff0;
     }
     .char-select-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
       width: 100%;
-      max-width: 320px;
+      max-width: 340px;
     }
     .btn {
       background: #3f51b5;
       color: #fff;
       border: none;
-      padding: 12px;
-      font-size: 1rem;
+      padding: 10px 8px;
+      font-size: 0.95rem;
       font-weight: bold;
       border-radius: 8px;
       cursor: pointer;
       box-shadow: 0 4px 0 #1a237e;
       transition: transform 0.1s;
     }
+    .btn small {
+      font-size: 0.7rem;
+      font-weight: normal;
+      opacity: 0.9;
+    }
     .btn:active {
       transform: translateY(4px);
       box-shadow: none;
     }
-    
+
     /* シークレット枠ボタン演出 */
     @keyframes secretGlow {
       0% { box-shadow: 0 0 5px #ab47bc, 0 4px 0 #4a148c; }
@@ -108,6 +114,8 @@
       background: #332244;
       border: 1px dashed #7b1fa2;
       color: #aaa;
+      animation: none;
+      box-shadow: 0 4px 0 #1a0b2e;
     }
 
     /* バトル画面 */
@@ -212,7 +220,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      height: 110px;
+      height: 118px;
     }
     .cmd-btn {
       background: #2e7d32;
@@ -220,14 +228,20 @@
       border: none;
       border-radius: 6px;
       font-weight: bold;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
+      line-height: 1.15;
       box-shadow: 0 3px 0 #1b5e20;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 4px;
+      padding: 4px 6px;
+      word-break: break-all;
+      text-align: center;
+    }
+    .cmd-btn.long-name {
+      font-size: 0.68rem;
     }
     .cmd-btn:active {
       transform: translateY(3px);
@@ -240,9 +254,9 @@
       cursor: not-allowed;
     }
     .cmd-btn .sub {
-      font-size: 0.65rem;
+      font-size: 0.62rem;
       font-weight: normal;
-      opacity: 0.8;
+      opacity: 0.85;
       margin-top: 2px;
     }
 
@@ -324,12 +338,14 @@
   <div id="title-screen" class="screen active">
     <h1>池田の飲酒バトル</h1>
     <div class="score-badge">最高撃破数: <span id="title-highscore">0</span> 人</div>
-    <p style="margin-bottom: 15px; font-size: 0.9rem; color: #bbb;">挑戦するキャラクターを選択</p>
+    <p style="margin-bottom: 12px; font-size: 0.85rem; color: #bbb;">挑戦するキャラクターを選択</p>
     <div class="char-select-grid">
       <button class="btn" onclick="selectChar('いわもと')">いわもと<br><small>バランス・留年</small></button>
       <button class="btn" onclick="selectChar('かげやま')">かげやま<br><small>りつガード・体当たり</small></button>
       <button class="btn" onclick="selectChar('かなやす')">かなやす<br><small>カウンター・高火力</small></button>
-      <button class="btn btn-secret" id="btn-secret-char" onclick="clickSecretChar()">🔒 ？？？<br><small>シークレット</small></button>
+      <button class="btn btn-secret" id="btn-secret-itoyo" onclick="clickSecretChar('いとうよ')">🔒 ？？？<br><small>シークレット</small></button>
+      <button class="btn btn-secret" id="btn-secret-pikachiu" onclick="clickSecretChar('ぴかちう')">🔒 ？？？<br><small>シークレット</small></button>
+      <button class="btn btn-secret" id="btn-secret-hamada" onclick="clickSecretChar('はまだー')">🔒 ？？？<br><small>シークレット</small></button>
     </div>
     <p style="margin: 50px;">VOICEVOX:ずんだもん</p>
   </div>
@@ -386,10 +402,10 @@
 
     <!-- コマンド -->
     <div id="command-area">
-      <button class="cmd-btn" id="btn-cmd-0" onclick="handleCommand(0)">-</button>
-      <button class="cmd-btn" id="btn-cmd-1" onclick="handleCommand(1)">-</button>
-      <button class="cmd-btn" id="btn-cmd-2" onclick="handleCommand(2)">-</button>
-      <button class="cmd-btn" id="btn-cmd-3" onclick="handleCommand(3)">-</button>
+      <button class="cmd-btn" id="btn-cmd-0">-</button>
+      <button class="cmd-btn" id="btn-cmd-1">-</button>
+      <button class="cmd-btn" id="btn-cmd-2">-</button>
+      <button class="cmd-btn" id="btn-cmd-3">-</button>
     </div>
   </div>
 
@@ -424,8 +440,29 @@ const BASE_CHARS = {
   'いわもと': { hp: 260, speed: 70, tol: 90, punch: 70, ryunanCount: 2 },
   'かげやま': { hp: 180, speed: 30, tol: 50, punch: 30, tackleBoost: 1.0 },
   'かなやす': { hp: 300, speed: 90, tol: 10, punch: 80, counterDur: 2 },
-  'いとうよ': { hp: 400, speed: 50, tol: 70, punch: 60 }
+  'いとうよ': { hp: 400, speed: 50, tol: 70, punch: 60 },
+  'ぴかちう': { hp: 250, speed: 60, tol: 40, punch: 40, guitarDurability: 3 },
+  'はまだー': { hp: 200, speed: 50, tol: 60, punch: 40 }
 };
+
+const ALL_HAMADA_SKILLS = [
+  'はまだパンチ',
+  'はまだキック',
+  'はまだファイナル',
+  'はまだコール',
+  'はまだセミファイナル',
+  'はまダッシュ',
+  'はまだボンバー',
+  'はまだのうた',
+  'はまだはまだはまだ',
+  'はまだエクストリームアルティメットブーストアタック',
+  '真江戸時代',
+  'Rudy',
+  '遅刻',
+  '睡眠',
+  'ぬるぽ',
+  '？？？'
+];
 
 let highScore = parseInt(localStorage.getItem('ikeda_highscore') || '0', 10);
 let isItoyoUnlocked = localStorage.getItem('ikeda_itoyo_unlocked') === 'true';
@@ -439,7 +476,8 @@ let gameState = {
   defeatedCount: 0,   // 実際に倒した撃破数（スコア）
   turn: 'player',
   isProcessing: false,
-  itoyoSkills: []
+  itoyoSkills: [],
+  hamadaCurrentSkills: []
 };
 
 function shuffleArray(array) {
@@ -479,16 +517,43 @@ function checkItoyoUnlock() {
   return false;
 }
 
+function checkPikachiuUnlock() {
+  return highScore >= 25;
+}
+
+function checkHamadaUnlock() {
+  return highScore >= 30;
+}
+
 function updateTitleUI() {
   checkItoyoUnlock();
   document.getElementById('title-highscore').innerText = highScore;
-  const btnSecret = document.getElementById('btn-secret-char');
+
+  const btnItoyo = document.getElementById('btn-secret-itoyo');
   if (isItoyoUnlocked) {
-    btnSecret.className = "btn btn-secret";
-    btnSecret.innerHTML = `いとうよ<br><small>シークレット・ランダム</small>`;
+    btnItoyo.className = "btn btn-secret";
+    btnItoyo.innerHTML = `いとうよ<br><small>シークレット・ランダム</small>`;
   } else {
-    btnSecret.className = "btn btn-secret btn-locked";
-    btnSecret.innerHTML = `🔒 ？？？<br><small>シークレット</small>`;
+    btnItoyo.className = "btn btn-secret btn-locked";
+    btnItoyo.innerHTML = `🔒 ？？？<br><small>シークレット</small>`;
+  }
+
+  const btnPikachiu = document.getElementById('btn-secret-pikachiu');
+  if (checkPikachiuUnlock()) {
+    btnPikachiu.className = "btn btn-secret";
+    btnPikachiu.innerHTML = `ぴかちう<br><small>ギター・魅了</small>`;
+  } else {
+    btnPikachiu.className = "btn btn-secret btn-locked";
+    btnPikachiu.innerHTML = `🔒 ？？？<br><small>シークレット</small>`;
+  }
+
+  const btnHamada = document.getElementById('btn-secret-hamada');
+  if (checkHamadaUnlock()) {
+    btnHamada.className = "btn btn-secret";
+    btnHamada.innerHTML = `はまだー<br><small>1回限り・16種の技</small>`;
+  } else {
+    btnHamada.className = "btn btn-secret btn-locked";
+    btnHamada.innerHTML = `🔒 ？？？<br><small>シークレット</small>`;
   }
 }
 
@@ -498,27 +563,54 @@ function showTitle() {
   playBGM('bgm-title');
 }
 
-function clickSecretChar() {
-  if (checkItoyoUnlock()) {
-    selectChar('いとうよ');
-  } else {
-    const hasIwamoto = usedChars.includes('いわもと') ? '✅' : '❌';
-    const hasKageyama = usedChars.includes('かげやま') ? '✅' : '❌';
-    const hasKanayasu = usedChars.includes('かなやす') ? '✅' : '❌';
-    const scoreCheck = highScore >= 20 ? '✅' : '❌';
+function clickSecretChar(name) {
+  if (name === 'いとうよ') {
+    if (checkItoyoUnlock()) {
+      selectChar('いとうよ');
+    } else {
+      const hasIwamoto = usedChars.includes('いわもと') ? '✅' : '❌';
+      const hasKageyama = usedChars.includes('かげやま') ? '✅' : '❌';
+      const hasKanayasu = usedChars.includes('かなやす') ? '✅' : '❌';
+      const scoreCheck = highScore >= 20 ? '✅' : '❌';
 
-    const descHtml = `
-      <strong>【シークレット枠 解放条件】</strong><br>
-      1. 初期3キャラ全員でプレイする<br>
-      &nbsp;&nbsp;・いわもと: ${hasIwamoto}<br>
-      &nbsp;&nbsp;・かげやま: ${hasKageyama}<br>
-      &nbsp;&nbsp;・かなやす: ${hasKanayasu}<br>
-      2. 最高撃破数が20以上 (${scoreCheck} 現在: ${highScore}/20人)
-    `;
-
-    showModal('🔒 ？？？（シークレット）', descHtml, [
-      { text: '閉じる', btnClass: 'btn', cb: closeModal }
-    ]);
+      const descHtml = `
+        <strong>【シークレット枠 解放条件】</strong><br>
+        1. 初期3キャラ全員でプレイする<br>
+        &nbsp;&nbsp;・いわもと: ${hasIwamoto}<br>
+        &nbsp;&nbsp;・かげやま: ${hasKageyama}<br>
+        &nbsp;&nbsp;・かなやす: ${hasKanayasu}<br>
+        2. 最高撃破数が20人以上 (${scoreCheck} 現在: ${highScore}/20人)
+      `;
+      showModal('🔒 ？？？（シークレット）', descHtml, [
+        { text: '閉じる', btnClass: 'btn', cb: closeModal }
+      ]);
+    }
+  } else if (name === 'ぴかちう') {
+    if (checkPikachiuUnlock()) {
+      selectChar('ぴかちう');
+    } else {
+      const scoreCheck = highScore >= 25 ? '✅' : '❌';
+      const descHtml = `
+        <strong>【シークレット枠 解放条件】</strong><br>
+        ・最高撃破数が25人以上 (${scoreCheck} 現在: ${highScore}/25人)
+      `;
+      showModal('🔒 ？？？（シークレット）', descHtml, [
+        { text: '閉じる', btnClass: 'btn', cb: closeModal }
+      ]);
+    }
+  } else if (name === 'はまだー') {
+    if (checkHamadaUnlock()) {
+      selectChar('はまだー');
+    } else {
+      const scoreCheck = highScore >= 30 ? '✅' : '❌';
+      const descHtml = `
+        <strong>【シークレット枠 解放条件】</strong><br>
+        ・最高撃破数が30人以上 (${scoreCheck} 現在: ${highScore}/30人)
+      `;
+      showModal('🔒 ？？？（シークレット）', descHtml, [
+        { text: '閉じる', btnClass: 'btn', cb: closeModal }
+      ]);
+    }
   }
 }
 
@@ -532,7 +624,7 @@ function selectChar(name) {
 
   gameState.charName = name;
   const base = BASE_CHARS[name];
-  
+
   gameState.player = {
     name: name,
     maxHp: base.hp,
@@ -547,7 +639,12 @@ function selectChar(name) {
     tackleBoost: base.tackleBoost || 1.0,
     counterDur: base.counterDur || 2,
     counterTurns: 0,
-    counterCd: 0
+    counterCd: 0,
+    guitarDurability: base.guitarDurability !== undefined ? base.guitarDurability : 0,
+    hamadaUsedSkills: [],
+    hamaDashTurns: 0,
+    edoTurns: 0,
+    playerStunTurns: 0
   };
 
   gameState.ikedaLevel = 0;
@@ -559,7 +656,7 @@ function selectChar(name) {
 
 function initIkeda(level, isFirstStart = false) {
   gameState.ikedaLevel = level;
-  
+
   const baseHp = 180;
   const baseSpd = 12;
   const baseTol = 10;
@@ -577,9 +674,12 @@ function initIkeda(level, isFirstStart = false) {
 
   gameState.player.drink = pDrink;
 
-  // カウンター状態リセット
+  // バトルごとにリセットされる状態異常・バフ
   gameState.player.counterTurns = 0;
   gameState.player.counterCd = 0;
+  gameState.player.hamaDashTurns = 0;
+  gameState.player.edoTurns = 0;
+  gameState.player.playerStunTurns = 0;
 
   gameState.ikeda = {
     level: level,
@@ -601,7 +701,7 @@ function initIkeda(level, isFirstStart = false) {
   document.getElementById('enemy-img').src = `ikeda${level % 5}.jpg`;
   document.getElementById('log-area').innerHTML = '';
   addLog(`「${gameState.ikeda.name}」が現れた！`, 'sys');
-  
+
   gameState.turn = 'player';
   gameState.isProcessing = false;
   setupTurn();
@@ -627,10 +727,23 @@ function setupTurn() {
       gameState.player.counterCd--;
     }
 
+    // プレイヤー行動不能（はまだーの「遅刻」）
+    if (gameState.player.playerStunTurns > 0) {
+      gameState.player.playerStunTurns--;
+      for (let i = 0; i < 4; i++) document.getElementById(`btn-cmd-${i}`).disabled = true;
+      addLog(`${gameState.player.name}は遅刻していて行動できない！（残り${gameState.player.playerStunTurns}ターン）`, 'sys');
+      gameState.isProcessing = true;
+      setTimeout(finishPlayerTurn, 800);
+      return;
+    }
+
     if (gameState.charName === 'いとうよ') {
       const allItoSkills = ['VIVANT！', '生の鶏肉', 'カニバリズム', 'あなたを無罪にして差し上げます', 'あなた人を殺しましたね', 'ご飯をあげる', '海苔をあげる'];
       const shuffled = shuffleArray([...allItoSkills]);
       gameState.itoyoSkills = shuffled.slice(0, 2);
+    } else if (gameState.charName === 'はまだー') {
+      const shuffled = shuffleArray([...ALL_HAMADA_SKILLS]);
+      gameState.hamadaCurrentSkills = shuffled.slice(0, 2);
     }
     renderCommands();
   } else {
@@ -646,24 +759,50 @@ function renderCommands() {
     document.getElementById('btn-cmd-3')
   ];
 
+  const p = gameState.player;
   let cmds = [
-    { name: '殴る', sub: 'いけだを殴る' },
-    { name: '酒を飲ませる', sub: 'いけだに飲ませる' }
+    { id: '殴る', name: '殴る', sub: 'いけだを殴る' },
+    { id: '酒を飲ませる', name: '酒を飲ませる', sub: 'いけだに飲ませる' }
   ];
 
   if (gameState.charName === 'いわもと') {
-    cmds.push({ name: 'お腹を触らせる', sub: 'みんな大好きのぼるのお腹' });
-    cmds.push({ name: `留年 (${gameState.player.ryunanCount})`, sub: 'のぼるが留年する', disabled: gameState.player.ryunanCount <= 0 });
+    cmds.push({ id: 'お腹を触らせる', name: 'お腹を触らせる', sub: 'みんな大好きのぼるのお腹' });
+    cmds.push({ id: '留年', name: `留年 (${p.ryunanCount})`, sub: 'のぼるが留年する', disabled: p.ryunanCount <= 0 });
   } else if (gameState.charName === 'かげやま') {
-    cmds.push({ name: '体当たり', sub: '酔っ払ったそうさんの体当たり' });
-    cmds.push({ name: '勉強', sub: 'ちょっと冷静になる' });
+    cmds.push({ id: '体当たり', name: '体当たり', sub: '酔っ払ったそうさんの体当たり' });
+    cmds.push({ id: '勉強', name: '勉強', sub: 'ちょっと冷静になる' });
   } else if (gameState.charName === 'かなやす') {
-    const cdTxt = gameState.player.counterCd > 0 ? `(CT:${gameState.player.counterCd})` : '';
-    cmds.push({ name: `カウンター${cdTxt}`, sub: 'ボクシングのわざ', disabled: gameState.player.counterCd > 0 });
-    cmds.push({ name: 'さすがです', sub: 'いけだ、良い飲みっぷり' });
+    const cdTxt = p.counterCd > 0 ? `(CT:${p.counterCd})` : '';
+    cmds.push({ id: 'カウンター', name: `カウンター${cdTxt}`, sub: 'ボクシングのわざ', disabled: p.counterCd > 0 });
+    cmds.push({ id: 'さすがです', name: 'さすがです', sub: 'いけだ、良い飲みっぷり' });
   } else if (gameState.charName === 'いとうよ') {
-    cmds.push({ name: gameState.itoyoSkills[0], sub: '特殊効果' });
-    cmds.push({ name: gameState.itoyoSkills[1], sub: '特殊効果' });
+    cmds.push({ id: gameState.itoyoSkills[0], name: gameState.itoyoSkills[0], sub: '特殊効果' });
+    cmds.push({ id: gameState.itoyoSkills[1], name: gameState.itoyoSkills[1], sub: '特殊効果' });
+  } else if (gameState.charName === 'ぴかちう') {
+    const broken = p.guitarDurability <= 0;
+    cmds.push({
+      id: 'ギターを弾く',
+      name: 'ギターを弾く',
+      sub: broken ? 'ギターが壊れている' : '魅了して行動不能',
+      disabled: broken
+    });
+    cmds.push({
+      id: 'ギターで殴る',
+      name: `ギターで殴る (残${p.guitarDurability})`,
+      sub: broken ? 'ギターが壊れている' : 'いけだ体力の40%ダメ',
+      disabled: broken
+    });
+  } else if (gameState.charName === 'はまだー') {
+    for (let k = 0; k < 2; k++) {
+      const sk = gameState.hamadaCurrentSkills[k];
+      const used = p.hamadaUsedSkills.includes(sk);
+      cmds.push({
+        id: sk,
+        name: sk,
+        sub: used ? '使用済み' : '1回限り',
+        disabled: used
+      });
+    }
   }
 
   for (let i = 0; i < 4; i++) {
@@ -671,9 +810,10 @@ function renderCommands() {
     const c = cmds[i];
     if (c) {
       b.style.display = 'flex';
+      b.className = c.name.length >= 14 ? 'cmd-btn long-name' : 'cmd-btn';
       b.innerHTML = `<div>${c.name}</div><div class="sub">${c.sub}</div>`;
       b.disabled = !!c.disabled || gameState.isProcessing;
-      b.onclick = () => handleCommand(c.name.split(' ')[0].split('(')[0]);
+      b.onclick = () => handleCommand(c.id);
     } else {
       b.style.display = 'none';
     }
@@ -697,7 +837,7 @@ function handleCommand(cmdName) {
     e.hp = Math.max(0, e.hp - dmg);
     addLog(`いけだに ${dmg} のダメージ！`, 'dmg');
     finishPlayerTurn();
-  } 
+  }
   else if (cmdName === '酒を飲ませる') {
     let inc = ceil((20 + e.drink / 10) * p.drinkMul);
     e.drink += inc;
@@ -746,8 +886,10 @@ function handleCommand(cmdName) {
     finishPlayerTurn();
   }
   else if (cmdName === '勉強') {
+    const prevDrink = p.drink;
     p.drink = Math.max(0, Math.min(ceil(p.drink * 0.7), p.drink - 100));
-    addLog(`勉強に集中して酔いが醒めた！（飲酒量 -50）`, 'sys');
+    const reduced = prevDrink - p.drink;
+    addLog(`勉強に集中して酔いが醒めた！（飲酒量 -${reduced}）`, 'sys');
     finishPlayerTurn();
   }
   else if (cmdName === 'カウンター') {
@@ -816,6 +958,126 @@ function handleCommand(cmdName) {
     addLog(`いけだは海苔の水分で溺れた！ ${dmg} のダメージ！`, 'dmg');
     finishPlayerTurn();
   }
+  /* ぴかちう固有能力 */
+  else if (cmdName === 'ギターを弾く') {
+    const eDrunk = e.drink / e.tol;
+    const hitRate = Math.min(100, 30 + Math.sqrt(eDrunk) * 5);
+    if (Math.random() * 100 < hitRate) {
+      const stun = Math.floor(Math.random() * 4) + 1;
+      e.stunTurns = stun;
+      addLog(`美しい音色にいけだは魅了された！（${stun}ターン行動不能）`, 'sys');
+    } else {
+      addLog(`しかし音が外れて不発に終わった…`, 'sys');
+    }
+    finishPlayerTurn();
+  }
+  else if (cmdName === 'ギターで殴る') {
+    if (p.guitarDurability > 0) {
+      p.guitarDurability--;
+      let dmg = ceil(e.hp * 0.4);
+      e.hp = Math.max(0, e.hp - dmg);
+      addLog(`ギターで思い切り殴りつけた！ いけだに ${dmg} のダメージ！`, 'dmg');
+      if (p.guitarDurability <= 0) {
+        addLog(`バキッ！ ギターが壊れてしまった！`, 'sys');
+      }
+    }
+    finishPlayerTurn();
+  }
+  /* はまだー固有能力 */
+  else if (ALL_HAMADA_SKILLS.includes(cmdName)) {
+    if (!p.hamadaUsedSkills.includes(cmdName)) {
+      p.hamadaUsedSkills.push(cmdName);
+    }
+    executeHamadaSkill(cmdName);
+    finishPlayerTurn();
+  }
+}
+
+function executeHamadaSkill(skillName) {
+  const p = gameState.player;
+  const e = gameState.ikeda;
+
+  if (skillName === '？？？') {
+    const candidates = ALL_HAMADA_SKILLS.filter(s => s !== '？？？');
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+    addLog(`不思議な力で「${chosen}」が発動した！`, 'p-act');
+    executeHamadaSkill(chosen);
+    return;
+  }
+
+  if (skillName === 'はまだパンチ') {
+    e.hp = Math.max(0, e.hp - 9999);
+    addLog(`愛のこもったパンチ！ いけだに 9999 のダメージ！`, 'dmg');
+  }
+  else if (skillName === 'はまだキック') {
+    let dmg = p.punch * 100;
+    e.hp = Math.max(0, e.hp - dmg);
+    addLog(`憎悪のこもったキック！ いけだに ${dmg} のダメージ！`, 'dmg');
+  }
+  else if (skillName === 'はまだファイナル') {
+    p.hp = 1;
+    e.hp = Math.max(0, e.hp - 99999);
+    addLog(`はまだのサービスが終了した！ 自分のHPが1になり、いけだに 99999 のダメージ！`, 'dmg');
+  }
+  else if (skillName === 'はまだコール') {
+    e.drink = e.drink * 100;
+    addLog(`蚤が凍るような飲みコール！ いけだの飲酒量が100倍（${e.drink}）になった！`, 'sys');
+  }
+  else if (skillName === 'はまだセミファイナル') {
+    p.hp = Math.max(1, ceil(p.hp / 2));
+    e.stunTurns = 4;
+    addLog(`はまだの何かが終了した！ 自分のHPが半分になり、いけだは4ターン行動不能！`, 'sys');
+  }
+  else if (skillName === 'はまダッシュ') {
+    p.hamaDashTurns = 100;
+    addLog(`はまだの全力走り！ 100ターンの間、いけだの逃走を自動で捕まえる！`, 'sys');
+  }
+  else if (skillName === 'はまだボンバー') {
+    p.hp = Math.max(0, p.hp - 99);
+    addLog(`爆弾を取り出したが自爆した！ はまだーに 99 のダメージ！`, 'dmg');
+  }
+  else if (skillName === 'はまだのうた') {
+    if (Math.random() < 0.5) {
+      e.hp = 0;
+      addLog(`爆音で歌い上げた！ 圧倒的音圧でいけだは即死した！`, 'dmg');
+    } else {
+      addLog(`爆音で歌ったが、いけだには効かなかった…`, 'sys');
+    }
+  }
+  else if (skillName === 'はまだはまだはまだ') {
+    p.maxHp = ceil(p.maxHp * 1.5);
+    p.speed = ceil(p.speed * 1.5);
+    p.tol = ceil(p.tol * 1.5);
+    p.punch = ceil(p.punch * 1.5);
+    addLog(`はまだがはまだしてはまだとなった！ 全ステータスが永続的に1.5倍になった！`, 'sys');
+  }
+  else if (skillName === 'はまだエクストリームアルティメットブーストアタック') {
+    addLog(`そんな技は存在しない。何も起こらなかった。`, 'sys');
+  }
+  else if (skillName === '真江戸時代') {
+    p.edoTurns = 100;
+    addLog(`防御を固めた！ 100ターンの間、受けるダメージが1になる！`, 'sys');
+  }
+  else if (skillName === 'Rudy') {
+    p.hp = Math.min(p.maxHp, p.hp + 500);
+    addLog(`おいしいパンを食べて体力が 500 回復した！`, 'sys');
+  }
+  else if (skillName === '遅刻') {
+    p.playerStunTurns = 2;
+    addLog(`寝坊したせいで遅刻した！ はまだーは2ターン行動不能になった！`, 'dmg');
+  }
+  else if (skillName === '睡眠') {
+    p.drink = Math.floor(p.drink / 2);
+    let rec = ceil(p.maxHp * 0.5);
+    p.hp = Math.min(p.maxHp, p.hp + rec);
+    addLog(`ぐっすり寝た！ 飲酒量が半分になり、体力が ${rec} 回復した！`, 'sys');
+  }
+  else if (skillName === 'ぬるぽ') {
+    let rawDmg = ceil(p.hp * 0.1);
+    let dmg = p.edoTurns > 0 ? 1 : rawDmg;
+    p.hp = Math.max(0, p.hp - dmg);
+    addLog(`いけだ「ｶﾞｯ」 NullPointerException！ はまだーは ${dmg} のダメージを受けた！`, 'dmg');
+  }
 }
 
 function finishPlayerTurn() {
@@ -839,10 +1101,13 @@ function finishTurnCycle() {
   const e = gameState.ikeda;
 
   if (p.counterTurns > 0) p.counterTurns--;
+  if (p.hamaDashTurns > 0) p.hamaDashTurns--;
+  if (p.edoTurns > 0) p.edoTurns--;
 
   const pDrunk = p.drink / p.tol;
   const eDrunk = e.drink / e.tol;
 
+  // 酔いによるスリップダメージは真江戸時代でも軽減されない
   const pDmg = ceil(pDrunk * 5);
   const eDmg = ceil(eDrunk * 5);
 
@@ -873,7 +1138,6 @@ function finishTurnCycle() {
 
 function processIkedaTurn() {
   const e = gameState.ikeda;
-  const p = gameState.player;
   addLog(`--- いけだのターン ---`, 'sys');
 
   if (e.sleepTurns > 0) {
@@ -948,6 +1212,7 @@ function handleIkedaPunch() {
   }
 
   let dmg = ceil(e.punch / (4 + eDrunk));
+  if (p.edoTurns > 0) dmg = 1;
   p.hp = Math.max(0, p.hp - dmg);
   addLog(`${p.name}は ${dmg} のダメージを受けた！`, 'dmg');
 
@@ -959,6 +1224,12 @@ function handleIkedaEscape() {
   const p = gameState.player;
   addLog(`いけだは逃げ出そうとしている！`, 'e-act');
 
+  if (p.hamaDashTurns > 0) {
+    addLog(`はまダッシュ発動！ 体力消費なしでいけだを自動で捕まえた！`, 'sys');
+    finishTurnCycle();
+    return;
+  }
+
   if (p.trap > 0) {
     p.trap--;
     addLog(`罠発動！ いけだの逃走を阻止した！`, 'sys');
@@ -966,9 +1237,10 @@ function handleIkedaEscape() {
     return;
   }
 
+  const chaseCost = p.edoTurns > 0 ? 1 : ceil(e.hp / 3);
   showModal(
     'いけだが逃げ出した！',
-    `追いかけますか？（消費体力: ${ceil(e.hp / 3)}）`,
+    `追いかけますか？（消費体力: ${chaseCost}）`,
     [
       { text: '追いかける', btnClass: 'btn', cb: () => processChase(true) },
       { text: '見送る', btnClass: 'btn', cb: () => processChase(false) }
@@ -987,7 +1259,7 @@ function processChase(doChase) {
     return;
   }
 
-  let cost = ceil(e.hp / 3);
+  let cost = p.edoTurns > 0 ? 1 : ceil(e.hp / 3);
   p.hp -= cost;
   addLog(`必死に追いかけた！（体力 ${cost} 消費）`, 'sys');
 
@@ -1043,7 +1315,8 @@ function triggerCallModal(onComplete) {
       },
       { text: '断る', btnClass: 'btn', cb: () => {
           closeModal();
-          let cost = ceil((10 + e.level) * (1 + eDrunk * 0.1));
+          let rawCost = ceil((10 + e.level) * (1 + eDrunk * 0.1));
+          let cost = p.edoTurns > 0 ? 1 : rawCost;
           p.hp -= cost;
           addLog(`コールを必死に断った！（体力 ${cost} 消費）`, 'sys');
           if (onComplete) onComplete();
@@ -1103,6 +1376,19 @@ function showUpgradeMenu() {
     options.push({ text: '【かなやす】カウンター持続+1ターン', action: () => { p.counterDur += 1; } });
   } else if (p.name === 'いとうよ') {
     options.push({ text: '【いとうよ】体力を2割回復', action: () => { p.hp = Math.min(p.maxHp, p.hp + ceil(p.maxHp * 0.2)); } });
+  } else if (p.name === 'ぴかちう') {
+    options.push({ text: '【ぴかちう】ギター耐久を3回にリセット', action: () => { p.guitarDurability = 3; } });
+  } else if (p.name === 'はまだー') {
+    const recNum = Math.floor(1 + p.hamadaUsedSkills.length * 0.3);
+    options.push({
+      text: `【はまだー】使用済み技をランダムに${recNum}個復活`,
+      action: () => {
+        const count = Math.min(recNum, p.hamadaUsedSkills.length);
+        const shuffledUsed = shuffleArray([...p.hamadaUsedSkills]);
+        const toRestore = shuffledUsed.slice(0, count);
+        p.hamadaUsedSkills = p.hamadaUsedSkills.filter(s => !toRestore.includes(s));
+      }
+    });
   }
 
   const shuffled = shuffleArray([...options]).slice(0, 4);
@@ -1138,10 +1424,15 @@ function updateUI() {
   document.getElementById('p-drk').innerText = p.drink;
   document.getElementById('p-drunk').innerText = (p.drink / p.tol).toFixed(2);
   document.getElementById('p-trap').innerText = p.trap;
-  
-  let pSt = '正常';
-  if (p.counterTurns > 0) pSt = `カウンター(${p.counterTurns})`;
-  document.getElementById('p-state').innerText = pSt;
+
+  let pStates = [];
+  if (p.counterTurns > 0) pStates.push(`カウンター(${p.counterTurns})`);
+  if (p.hamaDashTurns > 0) pStates.push(`はまダッシュ(${p.hamaDashTurns})`);
+  if (p.edoTurns > 0) pStates.push(`真江戸(${p.edoTurns})`);
+  if (p.playerStunTurns > 0) pStates.push(`遅刻(${p.playerStunTurns})`);
+  if (p.name === 'ぴかちう') pStates.push(`ギター残${p.guitarDurability}`);
+  if (p.name === 'はまだー') pStates.push(`残技${ALL_HAMADA_SKILLS.length - p.hamadaUsedSkills.length}/${ALL_HAMADA_SKILLS.length}`);
+  document.getElementById('p-state').innerText = pStates.length > 0 ? pStates.join(' / ') : '正常';
 
   document.getElementById('e-name').innerText = e.name;
   document.getElementById('e-hp-txt').innerText = `${e.hp}/${e.maxHp}`;
@@ -1151,7 +1442,7 @@ function updateUI() {
   document.getElementById('e-pnc').innerText = e.punch;
   document.getElementById('e-drk').innerText = e.drink;
   document.getElementById('e-drunk').innerText = (e.drink / e.tol).toFixed(2);
-  
+
   let stTxt = '正常';
   if (e.sleepTurns > 0) stTxt = `睡眠(${e.sleepTurns})`;
   else if (e.stunTurns > 0) stTxt = `行動不能(${e.stunTurns})`;
